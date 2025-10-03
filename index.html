@@ -1,0 +1,930 @@
+
+html
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AITRO FLASH USDT | Buy Flash USDT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #0099cc;
+            --accent-color: #ff4d7d;
+            --background-color: #0a0a0a;
+            --surface-color: #111111;
+            --card-bg: #1a1a1a;
+            --text-color: #ffffff;
+            --text-secondary: #a8a8a8;
+            --font-family: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Live Purchase Notification --- */
+        .live-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(-150%);
+            transition: transform 0.5s ease-in-out;
+            z-index: 1001;
+        }
+        .live-notification.show { transform: translateX(0); }
+        .live-notification .icon { color: var(--primary-color); font-size: 1.2rem; }
+        .live-notification .text { font-size: 0.9rem; }
+        .live-notification .text strong { display: block; color: var(--text-color); }
+        .live-notification .time { color: var(--text-secondary); font-size: 0.8rem; }
+        
+        /* Canvas Background */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            padding: 15px 0;
+        }
+        .navbar.scrolled { padding: 10px 0; background: rgba(10, 10, 10, 0.95); }
+        .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            margin-left: 10px;
+            border-radius: 50%;
+            object-fit: cover;
+            filter: drop-shadow(0 0 5px var(--primary-color));
+            transition: transform 0.3s, filter 0.3s;
+        }
+        .nav-links { list-style: none; display: flex; align-items: center; gap: 30px; }
+        .nav-links a { color: var(--text-color); text-decoration: none; font-weight: 500; transition: color 0.3s; font-size: 0.95rem; }
+        .nav-links a:hover { color: var(--primary-color); }
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--background-color);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hamburger { display: none; flex-direction: column; cursor: pointer; }
+        .hamburger span { width: 25px; height: 3px; background-color: var(--text-color); margin: 3px 0; transition: 0.3s; }
+
+        /* Hero Section */
+        .hero { padding: 150px 0 100px; text-align: center; }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; margin-bottom: 20px; }
+        .hero p { font-size: 1.2rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 40px; }
+        
+        /* --- About Us Section --- */
+        .about-us { padding: 80px 0; }
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        .about-text p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        .about-text strong { color: var(--primary-color); font-weight: 600; }
+        .about-highlights {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .highlight-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+        .highlight-icon {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 50%;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+        .highlight-text h4 { font-size: 1rem; font-weight: 600; margin-bottom: 5px; }
+        .highlight-text p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
+
+        /* --- How It Works Section --- */
+        .how-it-works { padding: 80px 0; }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        .step-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 50%;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            transition: transform 0.3s, background-color 0.3s, border-color 0.3s;
+        }
+        .step-card:hover .step-icon {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+        .step-icon i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+        .step-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        .step-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Pricing Section */
+        .pricing { padding: 80px 0; }
+        .section-title { text-align: center; font-size: 2.5rem; font-weight: 700; margin-bottom: 50px; }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            align-items: center;
+        }
+        .pricing-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        .pricing-card.popular {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+        .pricing-card.popular::before {
+            content: 'MOST POPULAR';
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transform: rotate(45deg);
+        }
+        .pricing-card:hover { transform: translateY(-10px); }
+        .pricing-card.popular:hover { transform: scale(1.05) translateY(-10px); }
+        
+        .pricing-header { margin-bottom: 20px; }
+        .pricing-header h3 { font-size: 1.8rem; font-weight: 600; margin-bottom: 10px; }
+        .amount { font-size: 3rem; font-weight: 700; color: var(--primary-color); }
+        .price { font-size: 1.5rem; font-weight: 500; }
+        .description { color: var(--text-secondary); margin-top: 10px; font-size: 0.9rem; }
+
+        /* --- Plan Icons --- */
+        .plan-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 50%;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s, border-color 0.3s;
+        }
+        .plan-icon i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            transition: transform 0.3s, filter 0.3s;
+        }
+        
+        .payment-options { margin-top: 30px; }
+        .payment-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .payment-btn {
+            background: #333;
+            color: var(--text-color);
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* --- Custom Payment Icon --- */
+        .payment-icon {
+            width: 1.2rem;
+            height: 1.2rem;
+            transition: transform 0.3s, filter 0.3s;
+        }
+        
+        /* Footer */
+        .footer { padding: 40px 0; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+        .footer p { color: var(--text-secondary); }
+
+        /* --- Modal Styles --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+        .modal.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 480px;
+            position: relative;
+            border: 1px solid #333;
+            animation: slideIn 0.4s;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: var(--text-secondary);
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s, filter 0.3s;
+        }
+
+        .modal-header { text-align: center; margin-bottom: 25px; }
+        .modal-header h2 { font-size: 1.5rem; font-weight: 700; }
+        .modal-header .amount { font-size: 2.2rem; }
+        .modal-header .price { font-size: 1.2rem; color: var(--text-secondary); margin-top: 5px; }
+
+        .instruction {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .instruction strong { display: block; margin-bottom: 8px; font-size: 1.05rem; }
+        .instruction p { color: var(--text-secondary); font-size: 0.9rem; }
+
+        .wallet-address {
+            background: #222;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .wallet-address span { font-family: monospace; font-size: 0.85rem; word-break: break-all; }
+        .copy-btn {
+            background: var(--primary-color);
+            color: var(--background-color);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .copy-btn i { transition: transform 0.3s, filter 0.3s; }
+        
+        /* --- Form Styles --- */
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        .form-group .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .form-group .input-icon {
+            position: absolute;
+            left: 15px;
+            color: var(--text-secondary);
+            transition: color 0.3s, filter 0.3s;
+            pointer-events: none;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            background-color: #222;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            border-width: 2px;
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--background-color);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4); }
+        .note { text-align: center; margin-top: 20px; color: var(--text-secondary); font-size: 0.85rem; }
+
+        /* --- Interactive Icon Styles --- */
+        .logo:hover .logo-img {
+            transform: scale(1.1) rotate(10deg);
+            filter: drop-shadow(0 0 15px var(--primary-color));
+        }
+
+        .nav-links .btn-primary:hover i,
+        .payment-btn:hover .payment-icon,
+        .copy-btn:hover i {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+        
+        .close-btn:hover {
+            color: var(--accent-color);
+            filter: drop-shadow(0 0 5px var(--accent-color));
+        }
+
+        .pricing-card:hover .plan-icon {
+            border-color: var(--primary-color);
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        .pricing-card:hover .plan-icon i {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 15px var(--primary-color));
+        }
+
+        .payment-btn:hover { background: #444; transform: translateY(-2px); }
+        
+        .form-group:focus-within .input-icon {
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 5px var(--primary-color));
+        }
+
+        /* --- Responsive Design --- */
+
+        /* Tablets and larger phones (Portrait) */
+        @media (max-width: 1024px) {
+            .container {
+                padding: 0 30px;
+            }
+            .hero h1 {
+                font-size: clamp(2.2rem, 6vw, 3.5rem);
+            }
+            .pricing-card {
+                padding: 35px 25px;
+            }
+        }
+
+        /* Mobile Phones (Landscape and Portrait) */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--surface-color);
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+            }
+            .nav-links.active { display: flex; }
+            .hamburger { display: flex; }
+            
+            .about-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .about-highlights {
+                margin-top: 30px;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+            .pricing-card.popular:hover {
+                transform: translateY(-10px);
+            }
+
+            .payment-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .live-notification {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+            }
+        }
+
+        /* Small Mobile Phones */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+            .hero {
+                padding: 120px 0 80px;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .pricing-card {
+                padding: 25px 20px;
+            }
+            .amount {
+                font-size: 2.5rem;
+            }
+
+            /* --- Modal adjustments for small screens --- */
+            .modal-content {
+                width: 95%;
+                padding: 20px 15px;
+            }
+            .modal-header h2 {
+                font-size: 1.2rem;
+            }
+            .modal-header .amount {
+                font-size: 1.8rem;
+            }
+            .form-group {
+                margin-bottom: 15px;
+            }
+            .form-group input {
+                padding: 10px 12px 10px 35px;
+            }
+            .wallet-address span {
+                font-size: 0.8rem;
+            }
+            .note {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Live Purchase Notification -->
+    <div class="live-notification" id="liveNotification">
+        <i class="fas fa-bolt icon"></i>
+        <div class="text">
+            <strong>Someone from <span id="purchaseLocation">London, UK</span></strong>
+            just purchased <span id="purchaseAmount">5,000</span> Flash USDT.
+        </div>
+        <div class="time">Just now</div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="#" class="logo">
+                <img src="https://l.top4top.io/p_35638topk1.png" alt="AITRO FLASH USDT Logo" class="logo-img">
+                AITRO FLASH USDT
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#about-us">About</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#">Resale</a></li>
+                <li><a href="https://t.me/software_flash1" target="_blank"><i class="fas fa-headset"></i> Support</a></li>
+                <li><a href="#pricing" class="btn-primary"><i class="fas fa-shopping-cart"></i> Buy Now</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Buy Flash USDT</h1>
+            <p>Secure and instant Flash USDT purchases. Choose a plan that suits you best.</p>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="about-us" id="about-us">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <p>We are a company specialized in <strong>flash generation and sales</strong>, with over <strong>3 years of experience</strong>. Throughout our journey, we have earned the trust of thousands of customers and built a strong reputation across social media platforms such as <strong>Telegram, Facebook, and YouTube</strong>.</p>
+                    <p>Our work combines <strong>professionalism and credibility</strong> on one hand, with <strong>continuous innovation and development</strong> on the other. Our goal is to provide you with fast, secure, and high-quality services, along with a smooth and enjoyable experience that meets your needs in the best way possible.</p>
+                </div>
+                <div class="about-highlights">
+                    <div class="highlight-item">
+                        <div class="highlight-icon"><i class="fas fa-clock"></i></div>
+                        <div class="highlight-text">
+                            <h4>3+ Years of Experience</h4>
+                            <p>Proven expertise in the flash industry.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-item">
+                        <div class="highlight-icon"><i class="fas fa-users"></i></div>
+                        <div class="highlight-text">
+                            <h4>Thousands of Customers</h4>
+                            <p>A growing community that trusts our services.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-item">
+                        <div class="highlight-icon"><i class="fas fa-share-alt"></i></div>
+                        <div class="highlight-text">
+                            <h4>Strong Social Presence</h4>
+                            <p>Active and reputable on major platforms.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-hand-pointer"></i>
+                    </div>
+                    <h3>1. Choose Your Plan</h3>
+                    <p>Select the Flash USDT package that best fits your needs from our pricing options.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3>2. Make a Deposit</h3>
+                    <p>Send the required amount to the provided wallet address via your preferred network (TRC20, ETH, BNB).</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3>3. Submit Your Details</h3>
+                    <p>Fill in the transaction hash, your receiving wallet address, and your email in the form.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3>4. Receive Flash USDT</h3>
+                    <p>Wait a few minutes for the system to process your request and send the Flash USDT to your wallet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <div class="pricing-grid">
+                <!-- Demo Plan -->
+                <div class="pricing-card">
+                    <div class="plan-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="pricing-header">
+                        <h3>Demo Plan</h3>
+                        <div class="amount">1,000</div>
+                        <div class="price">$50</div>
+                        <p class="description">Best for beginners</p>
+                    </div>
+                    <div class="payment-options">
+                        <div class="payment-buttons">
+                            <button class="payment-btn" onclick="openModal('Demo Plan', '1,000', '$50', 'TRC20 (TRX)', 'TYs9sA7iL5N9h8FEHfVMm4Qg83YkrC1hpk')"><img src="https://cdn-icons-png.flaticon.com/128/14446/14446268.png" alt="TRX Icon" class="payment-icon"> TRC20</button>
+                            <button class="payment-btn" onclick="openModal('Demo Plan', '1,000', '$50', 'ETH (ETH)', '0xccab684379fdf70c8eafc579fa4c9bba1bb788e7')"><img src="https://cdn-icons-png.flaticon.com/128/15301/15301597.png" alt="ETH Icon" class="payment-icon"> ETH</button>
+                            <button class="payment-btn" onclick="openModal('Demo Plan', '1,000', '$50', 'BNB (BNB)', '0xccab684379fdf70c8eafc579fa4c9bba1bb788e7')"><img src="https://cdn-icons-png.flaticon.com/128/12114/12114208.png" alt="BNB Icon" class="payment-icon"> BNB</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Popular Plan -->
+                <div class="pricing-card popular">
+                    <div class="plan-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="pricing-header">
+                        <h3>Popular Plan</h3>
+                        <div class="amount">5,000</div>
+                        <div class="price">$100</div>
+                        <p class="description">Best value deal</p>
+                    </div>
+                    <div class="payment-options">
+                        <div class="payment-buttons">
+                            <button class="payment-btn" onclick="openModal('Popular Plan', '5,000', '$100', 'TRC20 (TRX)', 'TYs9sA7iL5N9h8FEHfVMm4Qg83YkrC1hpk')"><img src="https://cdn-icons-png.flaticon.com/128/14446/14446268.png" alt="TRX Icon" class="payment-icon"> TRC20</button>
+                            <button class="payment-btn" onclick="openModal('Popular Plan', '5,000', '$100', 'ETH (ETH)', '0xccab684379fdf70c8eafc579fa4c9bba1bb788e7')"><img src="https://cdn-icons-png.flaticon.com/128/15301/15301597.png" alt="ETH Icon" class="payment-icon"> ETH</button>
+                            <button class="payment-btn" onclick="openModal('Popular Plan', '5,000', '$100', 'BNB (BNB)', '0xccab684379fdf70c8eafc579fa4c9bba1bb788e7')"><img src="https://cdn-icons-png.flaticon.com/128/12114/12114208.png" alt="BNB Icon" class="payment-icon"> BNB</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Plan -->
+                <div class="pricing-card">
+                    <div class="plan-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <div class="pricing-header">
+                        <h3>Premium Plan</h3>
+                        <div class="amount">30,000</div>
+                        <div class="price">$250</div>
+                        <p class="description">Maximum savings</p>
+                    </div>
+                    <div class="payment-options">
+                        <div class="payment-buttons">
+                            <button class="payment-btn" onclick="openModal('Premium Plan', '30,000', '$250', 'TRC20 (TRX)', 'TYs9sA7iL5N9h8FEHfVMm4Qg83YkrC1hpk')"><img src="https://cdn-icons-png.flaticon.com/128/14446/14446268.png" alt="TRX Icon" class="payment-icon"> TRC20</button>
+                            <button class="payment-btn" onclick="openModal('Premium Plan', '30,000', '$250', 'ETH (ETH)', '0xccab684379fdf70c8eafc579fa4c9bba1bb788e7')"><img src="https://cdn-icons-png.flaticon.com/128/15301/15301597.png" alt="ETH Icon" class="payment-icon"> ETH</button>
+                            <button class="payment-btn" onclick="openModal('Premium Plan', '30,000', '$250', 'BNB (BNB)', '0xccab684379fdf70c8eafc579fa4c9bba1bb788e7')"><img src="https://cdn-icons-png.flaticon.com/128/12114/12114208.png" alt="BNB Icon" class="payment-icon"> BNB</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 AITRO FLASH USDT. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-times-circle close-btn" onclick="closeModal()"></i>
+            <div class="modal-header">
+                <h2 id="modalPlanName">Plan Name</h2>
+                <div class="amount" id="modalAmount">0</div>
+                <div class="price" id="modalPrice">$0</div>
+            </div>
+
+            <div class="instruction">
+                <strong>Deposit & get Flash USDT instantly</strong>
+                <p>Transfer the required amount to the address below and submit your details.</p>
+            </div>
+
+            <div class="wallet-address">
+                <span id="walletAddress">0x...</span>
+                <button class="copy-btn" onclick="copyAddress()"><i class="fas fa-copy"></i> Copy</button>
+            </div>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">Network: <span id="networkType">...</span></p>
+
+            <form id="paymentForm">
+                <div class="form-group">
+                    <label for="txId">Transaction ID / Hash</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="txId" placeholder="Enter transaction hash" required>
+                        <i class="fas fa-hashtag input-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="userWallet">Your Receiving Wallet Address</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="userWallet" placeholder="Your wallet address for receiving Flash USDT" required>
+                        <i class="fas fa-wallet input-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Your Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" placeholder="you@example.com" required>
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">Submit Request</button>
+            </form>
+
+            <p class="note">After submission, please wait 15 minutes for automatic setup. Flash will be sent to your Wallet.</p>
+        </div>
+    </div>
+
+    <script>
+        // Particle Background
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let particlesArray = []; const numberOfParticles = 100; const mouse = { x: null, y: null, radius: 150 };
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; initParticles(); });
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        class Particle { constructor(x, y, directionX, directionY, size, color) { this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color; } draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false); ctx.fillStyle = this.color; ctx.fill(); } update() { if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX; if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY; let dx = mouse.x - this.x; let dy = mouse.y - this.y; let distance = Math.sqrt(dx * dx + dy * dy); if (distance < mouse.radius) { if (mouse.x < this.x && this.x < canvas.width - this.size * 10) this.x += 5; if (mouse.x > this.x && this.x > this.size * 10) this.x -= 5; if (mouse.y < this.y && this.y < canvas.height - this.size * 10) this.y += 5; if (mouse.y > this.y && this.y > this.size * 10) this.y -= 5; } this.x += this.directionX; this.y += this.directionY; this.draw(); } }
+        function initParticles() { particlesArray = []; for (let i = 0; i < numberOfParticles; i++) { let size = (Math.random() * 2) + 1; let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2); let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2); let directionX = (Math.random() * 0.4) - 0.2; let directionY = (Math.random() * 0.4) - 0.2; let color = '#00d4ff'; particlesArray.push(new Particle(x, y, directionX, directionY, size, color)); } }
+        function connectParticles() { for (let a = 0; a < particlesArray.length; a++) { for (let b = a; b < particlesArray.length; b++) { let dx = particlesArray[a].x - particlesArray[b].x; let dy = particlesArray[a].y - particlesArray[b].y; let distance = Math.sqrt(dx * dx + dy * dy); if (distance < 100) { ctx.strokeStyle = `rgba(0, 212, 255, ${1 - (distance / 100)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(particlesArray[a].x, particlesArray[a].y); ctx.lineTo(particlesArray[b].x, particlesArray[b].y); ctx.stroke(); } } } }
+        function animateParticles() { requestAnimationFrame(animateParticles); ctx.clearRect(0, 0, innerWidth, innerHeight); for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); } connectParticles(); }
+        initParticles(); animateParticles();
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => { const navbar = document.getElementById('navbar'); if (window.scrollY > 50) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled'); });
+        
+        // Mobile Menu Toggle
+        const hamburger = document.getElementById('hamburger'); const navLinks = document.getElementById('nav-links');
+        hamburger.addEventListener('click', () => navLinks.classList.toggle('active'));
+
+        // Live Notification Logic
+        const notification = document.getElementById('liveNotification');
+        const locations = ['Lucknow, IN', 'New York, USA', 'London, UK', 'Tokyo, JP', 'Paris, FR'];
+        const amounts = ['1,000', '5,000', '30,000'];
+
+        function showNotification() {
+            const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+            const randomAmount = amounts[Math.floor(Math.random() * amounts.length)];
+            document.getElementById('purchaseLocation').textContent = randomLocation;
+            document.getElementById('purchaseAmount').textContent = randomAmount;
+            notification.classList.add('show');
+            setTimeout(() => { notification.classList.remove('show'); }, 5000);
+        }
+        setTimeout(showNotification, 3000);
+        setInterval(showNotification, 10000);
+        
+        // --- Modal Logic ---
+        function openModal(planName, amount, price, network, address) {
+            document.getElementById('modalPlanName').textContent = planName;
+            document.getElementById('modalAmount').textContent = amount;
+            document.getElementById('modalPrice').textContent = price;
+            document.getElementById('networkType').textContent = network;
+            document.getElementById('walletAddress').textContent = address;
+            document.getElementById('paymentModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.remove('show');
+        }
+
+        function copyAddress() {
+            const address = document.getElementById('walletAddress').textContent;
+            navigator.clipboard.writeText(address).then(() => {
+                alert('Wallet address copied to clipboard!');
+            }).catch(err => { console.error('Failed to copy: ', err); });
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('paymentModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Your request has been submitted. Please wait for up to 15 minutes for the Flash USDT to arrive in your wallet.');
+            closeModal();
+            e.target.reset();
+        });
+
+    </script>
+</body>
+</html>
